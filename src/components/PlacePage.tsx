@@ -1,3 +1,4 @@
+import { placeVisitCopy } from '@/content/place-visit-copy';
 import PageLanguageLinks from './PageLanguageLinks';
 import type { ReactNode } from 'react';
 import { placeLabels } from '@/content/place-labels';
@@ -54,6 +55,7 @@ const nextStops: Record<string, string> = {
 
 export default function PlacePage({ locale, place }: { locale: Locale; place: Place }) {
   const t = placeLabels[locale];
+  const visit = placeVisitCopy[locale];
   const kind = place.kind as keyof typeof t.kinds;
   const name = place.name[locale];
   const city = kind === 'x' ? t.east : t.city;
@@ -61,6 +63,8 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
   const topic = `/${TOPICS['que-ver-cerca'].slug[locale]}`;
   const directory = `/${locale}${topic}#places`;
   const outdoors = kind === 'w' || kind === 'v' || kind === 'e';
+  const area = kind === 'x' ? t.east : kind === 'v' ? 'Malecón' : kind === 'p' ? 'Plaza de la Cultura' : 'Ciudad Colonial';
+  const lodging = visit.lodging[kind === 'v' || kind === 'p' || kind === 'x' ? kind : 'colonial'];
   const source = (label: string) => <a className={linkClass} href={place.source}>{label}</a>;
   const visitUrl = place.visitUrl || place.source;
   const visitLink = (label: string) => <a className={linkClass} href={visitUrl}>{label}</a>;
@@ -74,6 +78,8 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
       answer: [place.approach[locale], place.tip[locale], hours, tickets, nextLink][index],
     })),
     { question: t.takePhoto, answer: place.viewpoint[locale] },
+    { question: visit.shortVisit, answer: place.planningTip[locale] },
+    { question: visit.stayQuestion, answer: lodging },
   ];
   const path = placePath(place);
   const pageUrl = localeUrl(locale, path);
@@ -112,15 +118,20 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
       </nav>
       <PageLanguageLinks locale={locale} paths={{ es: slug, en: slug, zh: slug }} />
       <h1 className="font-display text-3xl sm:text-4xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>{name}</h1>
+      <p className="text-lg">{place.tagline[locale]}</p>
       <p>{t.kinds[kind]} · {city}</p>
-      <p className="mt-2">
-        {place.hours && <>{place.hours[locale]} · </>}
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <span>{hours}</span>
         <a className={linkClass} href={map}>{t.map}</a>
-      </p>
+        <a className={linkClass} href="#visitor-reviews">{visit.seeRatings}</a>
+      </div>
       <figure className="mt-6">
         <img src={place.photo} alt={name} className="block w-full max-h-[480px] rounded-xl object-cover" fetchPriority="high" />
         <figcaption className="mt-2 text-xs">{source(t.photo)}</figcaption>
       </figure>
+      <Section title={visit.explore}><p>{place.intro[locale]}</p></Section>
+      <Section title={t.advice}><p>{place.planningTip[locale]}</p></Section>
+      <Section title={visit.highlights}><p>{place.tip[locale]}</p></Section>
       <section className="mt-8 rounded-xl border p-5 sm:p-6" style={{ background: 'var(--card-bg)', borderColor: 'var(--border-color)' }}>
         <h2 className="font-display text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
           {t.placeAbout} {name}
@@ -131,13 +142,36 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
         <p>{place.about[locale]}</p>
       </section>
       <Section title={t.info}>
-        <dl className="grid gap-3 rounded-xl border p-5" style={{ background: 'var(--card-bg)', borderColor: 'var(--border-color)' }}>
-          <div><dt className="font-semibold">{t.address}</dt><dd>{place.address} · {city}</dd></div>
-          <div><dt className="font-semibold">{t.hours}</dt><dd>{hours}</dd></div>
-          <div><dt className="font-semibold">{t.tickets}</dt><dd>{tickets}</dd></div>
-        </dl>
+        <table className="w-full border-collapse text-left" style={{ background: 'var(--card-bg)' }}>
+          <tbody>
+            {[
+              [visit.officialName, place.name.es],
+              [visit.type, t.kinds[kind]],
+              [visit.area, area],
+              [t.address, `${place.address} · ${city}`],
+              [t.management[place.operator.scope], <a className={linkClass} href={place.operator.url}>{place.operator.name}</a>],
+            ].map(([label, value]) => (
+              <tr key={String(label)} className="border-b" style={{ borderColor: 'var(--border-color)' }}>
+                <th scope="row" className="p-3 align-top font-semibold">{label}</th>
+                <td className="p-3">{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Section>
-      <Section title={t.advice}><p>{place.tip[locale]}</p></Section>
+      <Section title={t.hours}>
+        <p>{hours}</p>
+        {place.hours && <p className="mt-2">{visitLink(t.hoursLink)}</p>}
+      </Section>
+      <Section title={visit.price}>
+        <p>{tickets}</p>
+        {place.tickets && <p className="mt-2">{visitLink(t.ticketLink)}</p>}
+      </Section>
+      <Section title={visit.access}>
+        <p>{place.approach[locale]}</p>
+        <p className="mt-2">{t.arrivals[kind]}</p>
+      </Section>
+      <Section title={t.feature}><p>{place.discovery[locale]}</p></Section>
       <Section title={t.route}>
         <ol className="list-decimal space-y-2 pl-6">
           <li>{place.approach[locale]}</li>
@@ -145,6 +179,7 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
           {nextLink && <li>{t.routeNext} {nextLink}.</li>}
         </ol>
       </Section>
+      <Section title={visit.notice}><p>{visit.guidance[kind]}</p></Section>
       <Section title={t.viewpoint}>
         <p>{place.viewpoint[locale]}</p>
         {place.gallery && (
@@ -158,11 +193,17 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
           </div>
         )}
       </Section>
+      <Section title={visit.stay}><p>{lodging}</p></Section>
+      <div id="visitor-reviews">
+        <Section title={t.reviews}>
+          <p className="mb-2">{visit.reviewTip}</p>
+          <a className={linkClass} href={map}>{t.mapReviews}</a>
+        </Section>
+      </div>
       <Section title={t.directions}>
-        <p>{t.arrivals[kind]}</p>
+        <p>{place.address} · {city}</p>
         <a className={`${linkClass} mt-2 inline-block`} href={placeMap(place, true)}>{t.destination} {name} · Google Maps</a>
       </Section>
-      <Section title={t.reviews}><a className={linkClass} href={map}>{t.mapReviews}</a></Section>
       <Section title={t.faq}>
         <div className="space-y-3">
           {faqItems.map(({ question, answer }) => (

@@ -13,6 +13,10 @@ export type Place = {
   gallery?: { url: string; caption: Localized }[];
   source: string;
   tip: Localized;
+  tagline: Localized;
+  intro: Localized;
+  discovery: Localized;
+  planningTip: Localized;
   about: Localized;
   approach: Localized;
   viewpoint: Localized;

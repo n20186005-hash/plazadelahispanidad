@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { TOPICS, TOPIC_KEYS } from '@/content/topics';
-import { LOCALES, HREFLANG, localeUrl } from '@/lib/seo';
+import { places, placePath } from '@/content/places';
+import { LOCALES, HREFLANG, buildAlternates, localeUrl } from '@/lib/seo';
 
 export const dynamic = 'force-static';
 
@@ -39,6 +40,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: 'monthly',
         priority: 0.8,
         alternates: { languages },
+      });
+    }
+  }
+
+  for (const place of places) {
+    const path = placePath(place);
+    for (const locale of LOCALES) {
+      entries.push({
+        url: localeUrl(locale, path),
+        changeFrequency: 'monthly',
+        priority: 0.7,
+        alternates: { languages: buildAlternates(locale, path).languages },
       });
     }
   }

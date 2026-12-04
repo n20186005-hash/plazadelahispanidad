@@ -1,3 +1,7 @@
+import PageLanguageLinks from './PageLanguageLinks';
+import PlaceDirectory from './PlaceDirectory';
+import PlazaVisitSummary from './PlazaVisitSummary';
+import { placeLabels } from '@/content/place-labels';
 import { useTranslations, useMessages } from 'next-intl';
 import { TOPICS, TOPIC_KEYS, type TopicKey } from '@/content/topics';
 import type { Locale } from '@/lib/seo';
@@ -99,6 +103,8 @@ export default function TopicPage({ locale, topicKey }: Props) {
             <span>{navLabel(topicKey)}</span>
           </nav>
 
+          <PageLanguageLinks locale={locale} paths={entry.slug} />
+
           <h1
             className="font-display text-3xl sm:text-4xl font-bold mb-4"
             style={{ color: 'var(--text-primary)' }}
@@ -113,6 +119,15 @@ export default function TopicPage({ locale, topicKey }: Props) {
           >
             {content.lead}
           </p>
+
+          <PlazaVisitSummary locale={locale} showTransport={topicKey !== 'como-llegar'} />
+          <a
+            className="mb-8 inline-block underline underline-offset-4"
+            style={{ color: 'var(--accent)' }}
+            href={`/${locale}/${TOPICS['que-ver-cerca'].slug[locale]}#places`}
+          >
+            {placeLabels[locale].directory}
+          </a>
 
           <div className="space-y-10">
             {content.sections.map((section, i) => (
@@ -129,6 +144,8 @@ export default function TopicPage({ locale, topicKey }: Props) {
               </section>
             ))}
           </div>
+
+          {topicKey === 'que-ver-cerca' && <PlaceDirectory locale={locale} />}
 
           {isPhotos && (
             <section className="mt-14">

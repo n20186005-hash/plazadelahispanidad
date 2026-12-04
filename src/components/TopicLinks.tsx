@@ -1,3 +1,4 @@
+import { placeLabels } from '@/content/place-labels';
 import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import { TOPICS, TOPIC_KEYS } from '@/content/topics';
@@ -66,6 +67,13 @@ export default function TopicLinks() {
             </a>
           ))}
         </div>
+        <a
+          className="mt-6 inline-block font-medium underline underline-offset-4"
+          style={{ color: 'var(--accent)' }}
+          href={`/${locale}/${TOPICS['que-ver-cerca'].slug[locale]}#places`}
+        >
+          {placeLabels[locale].directory}
+        </a>
       </div>
     </section>
   );

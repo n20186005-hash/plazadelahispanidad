@@ -1,0 +1,146 @@
+import PageLanguageLinks from './PageLanguageLinks';
+import type { ReactNode } from 'react';
+import { placeLabels } from '@/content/place-labels';
+import { placeMap, placePath, places, type Place } from '@/content/places';
+import { TOPICS } from '@/content/topics';
+import { localeUrl, type Locale } from '@/lib/seo';
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="font-display text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+const linkClass = 'underline underline-offset-4';
+
+const nextStops: Record<string, string> = {
+  'museo-alcazar-de-colon': 'museo-de-las-atarazanas-reales',
+  'museo-de-las-atarazanas-reales': 'museo-alcazar-de-colon',
+  'museo-de-las-casas-reales': 'panteon-de-la-patria',
+  'calle-las-damas': 'fortaleza-ozama',
+  'capilla-de-los-remedios': 'museo-de-las-casas-reales',
+  'panteon-de-la-patria': 'plaza-maria-de-toledo',
+  'fortaleza-ozama': 'museo-infantil-trampolin',
+  'basilica-catedral-primada-de-america': 'parque-colon',
+  'parque-colon': 'calle-el-conde',
+  'calle-el-conde': 'puerta-del-conde',
+  'puerta-del-conde': 'malecon-de-santo-domingo',
+  'ruinas-hospital-san-nicolas-de-bari': 'santuario-diocesano-nuestra-senora-de-la-altagracia-zona-colonial',
+  'monasterio-de-san-francisco': 'ruinas-hospital-san-nicolas-de-bari',
+  'catedral-castrense-santa-barbara': 'casa-de-duarte-museum',
+  'casa-de-duarte-museum': 'puerta-del-conde',
+  'museo-centro-cultural-taino-casa-del-cordon': 'museo-de-las-telecomunicaciones',
+  'museo-de-la-familia-dominicana-del-siglo-xix-casa-del-tostado': 'basilica-catedral-primada-de-america',
+  'museo-de-las-telecomunicaciones': 'museo-centro-cultural-taino-casa-del-cordon',
+  'museo-infantil-trampolin': 'fortaleza-ozama',
+  'museo-memorial-de-la-resistencia-dominicana': 'museo-de-historia-y-geografia',
+  'museo-mundo-del-ambar': 'parque-colon',
+  'parque-duarte': 'iglesia-convento-regina-angelorum',
+  'plaza-maria-de-toledo': 'panteon-de-la-patria',
+  'church-and-convent-of-las-mercedes-colonial-zone': 'calle-el-conde',
+  'iglesia-convento-regina-angelorum': 'parque-duarte',
+  'iglesia-y-hospital-de-san-lazaro-zona-colonial': 'puerta-del-conde',
+  'santuario-diocesano-nuestra-senora-de-la-altagracia-zona-colonial': 'ruinas-hospital-san-nicolas-de-bari',
+  'malecon-de-santo-domingo': 'puerta-del-conde',
+  'museo-faro-a-colon': 'fortaleza-ozama',
+  'museo-de-arte-moderno': 'museo-del-hombre-dominicano',
+  'museo-del-hombre-dominicano': 'museo-historia-natural',
+  'museo-historia-natural': 'museo-de-arte-moderno',
+  'museo-de-historia-y-geografia': 'museo-de-arte-moderno',
+};
+
+export default function PlacePage({ locale, place }: { locale: Locale; place: Place }) {
+  const t = placeLabels[locale];
+  const kind = place.kind as keyof typeof t.kinds;
+  const name = place.name[locale];
+  const city = kind === 'x' ? t.east : t.city;
+  const map = placeMap(place);
+  const topic = `/${TOPICS['que-ver-cerca'].slug[locale]}`;
+  const directory = `/${locale}${topic}#places`;
+  const outdoors = kind === 'w' || kind === 'v' || kind === 'e';
+  const source = (label: string) => <a className={linkClass} href={place.source}>{label}</a>;
+  const visitUrl = place.visitUrl || place.operator?.url || place.source;
+  const visitLink = (label: string) => <a className={linkClass} href={visitUrl}>{label}</a>;
+  const hours = place.hours?.[locale] || (outdoors ? t.openSpace : visitLink(t.hoursLink));
+  const tickets = place.tickets?.[locale] || (outdoors ? t.noTicket : visitLink(t.ticketLink));
+  const next = places.find(({ slug }) => slug === nextStops[place.slug]);
+  const nextLink = next && <a className={linkClass} href={`/${locale}${placePath(next)}`}>{next.name[locale]}</a>;
+  const faqAnswers = [t.arrivals[kind], place.tip[locale], hours, tickets, nextLink];
+  const path = placePath(place);
+  const pageUrl = localeUrl(locale, path);
+  const slug = path.slice(1);
+  const ld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'TouristAttraction',
+      '@id': `${pageUrl}#place`,
+      url: pageUrl,
+      name,
+      alternateName: place.name.es,
+      description: place.about[locale],
+      image: place.photo,
+      address: { '@type': 'PostalAddress', streetAddress: place.address, addressLocality: kind === 'x' ? 'Santo Domingo Este' : 'Santo Domingo', addressCountry: 'DO' },
+      hasMap: map,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.home, item: localeUrl(locale) },
+        { '@type': 'ListItem', position: 2, name: t.directory, item: localeUrl(locale, topic) },
+        { '@type': 'ListItem', position: 3, name, item: pageUrl },
+      ],
+    },
+  ];
+
+  return (
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+      <nav aria-label={t.directory} className="mb-6 text-sm">
+        <a className={linkClass} href={`/${locale}`}>{t.home}</a>
+        <span className="mx-2">/</span>
+        <a className={linkClass} href={directory}>{t.directory}</a>
+      </nav>
+      <PageLanguageLinks locale={locale} paths={{ es: slug, en: slug, zh: slug }} />
+      <h1 className="font-display text-3xl sm:text-4xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>{name}</h1>
+      <p>{t.kinds[kind]} · {city}</p>
+      <p className="mt-2">
+        {place.hours && <>{place.hours[locale]} · </>}
+        <a className={linkClass} href={map}>{t.map}</a>
+      </p>
+      <figure className="mt-6">
+        <img src={place.photo} alt={name} className="block w-full max-h-[480px] rounded-xl object-cover" fetchPriority="high" />
+        <figcaption className="mt-2 text-xs">{source(t.photo)}</figcaption>
+      </figure>
+      {place.operator && <p className="mt-6"><strong>{t.operator}</strong> · <a className={linkClass} href={place.operator.url}>{place.operator.name}</a></p>}
+      <Section title={t.about}><p>{place.about[locale]}</p></Section>
+      <Section title={t.info}>
+        <dl className="grid gap-3 rounded-xl border p-5" style={{ background: 'var(--card-bg)', borderColor: 'var(--border-color)' }}>
+          <div><dt className="font-semibold">{t.address}</dt><dd>{place.address} · {city}</dd></div>
+          <div><dt className="font-semibold">{t.hours}</dt><dd>{hours}</dd></div>
+          <div><dt className="font-semibold">{t.tickets}</dt><dd>{tickets}</dd></div>
+        </dl>
+      </Section>
+      <Section title={t.advice}><p>{place.tip[locale]}</p></Section>
+      <Section title={t.directions}>
+        <p>{t.arrivals[kind]}</p>
+        <a className={`${linkClass} mt-2 inline-block`} href={placeMap(place, true)}>{t.directions} · Google Maps</a>
+      </Section>
+      <Section title={t.reviews}><a className={linkClass} href={map}>{t.mapReviews}</a></Section>
+      <Section title={t.faq}>
+        <div className="space-y-3">
+          {t.questions.map((question, i) => (
+            <details key={question} className="rounded-xl border p-4" style={{ background: 'var(--bg-tertiary)', borderColor: 'var(--border-color)' }}>
+              <summary className="cursor-pointer font-semibold">{question}</summary>
+              <p className="mt-2">{faqAnswers[i]}</p>
+            </details>
+          ))}
+        </div>
+      </Section>
+      <Section title={t.nearby}><p>{nextLink} · <a className={linkClass} href={directory}>{t.directory}</a></p></Section>
+    </article>
+  );
+}

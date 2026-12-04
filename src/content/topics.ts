@@ -455,7 +455,7 @@ export const TOPICS: Record<TopicKey, TopicEntry> = {
           {
             heading: 'Calle El Conde y Puerta del Conde',
             body:
-              'La calle peatonal El Conde es el eje comercial del casco antiguo y termina en la Puerta del Conde, junto al Parque Independencia y al Panteón Nacional. Es la forma más directa de entrar a la Zona Colonial desde el oeste de la ciudad.',
+              'La calle peatonal El Conde es el eje comercial del casco antiguo y termina en la Puerta del Conde, junto al Parque Independencia. El Panteón Nacional queda en la Calle Las Damas. Es la forma más directa de entrar a la Zona Colonial desde el oeste de la ciudad.',
           },
           {
             heading: 'Dónde comer y descansar',
@@ -526,7 +526,7 @@ export const TOPICS: Record<TopicKey, TopicEntry> = {
           {
             heading: 'Calle El Conde and Puerta del Conde',
             body:
-              'The pedestrian street El Conde is the commercial spine of the old town and ends at Puerta del Conde, next to Parque Independencia and the Panteón Nacional. It is the most direct way into the Colonial Zone from the west of the city.',
+              'The pedestrian street El Conde is the commercial spine of the old town and ends at Puerta del Conde, next to Parque Independencia. The National Pantheon is on Calle Las Damas. It is the most direct way into the Colonial Zone from the west of the city.',
           },
           {
             heading: 'Where to eat and take a break',
@@ -597,7 +597,7 @@ export const TOPICS: Record<TopicKey, TopicEntry> = {
           {
             heading: '伯爵街与伯爵门',
             body:
-              '伯爵街（Calle El Conde）是老城的商业轴线，尽头是伯爵门（Puerta del Conde），旁边是独立公园（Parque Independencia）与先贤祠（Panteón Nacional）。这是从城市西部进入殖民区最直接的路线。',
+              '伯爵街（Calle El Conde）是老城的商业轴线，尽头是伯爵门（Puerta del Conde），旁边是独立公园（Parque Independencia）。国家先贤祠（Panteón Nacional）位于贵妇街。这是从城市西部进入殖民区最直接的路线。',
           },
           {
             heading: '在哪里吃饭休息',

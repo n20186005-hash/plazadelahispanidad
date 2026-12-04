@@ -1,6 +1,8 @@
 import type { Locale } from '@/lib/seo';
 import data from './places.json';
 
+export type ManagementScope = 'operator' | 'publicSpace' | 'heritage' | 'restoration' | 'worship' | 'owner' | 'affiliation';
+
 type Localized = Record<Locale, string>;
 export type Place = {
   slug: string;
@@ -8,16 +10,23 @@ export type Place = {
   address: string;
   kind: string;
   photo: string;
+  gallery?: { url: string; caption: Localized }[];
   source: string;
   tip: Localized;
   about: Localized;
+  approach: Localized;
+  viewpoint: Localized;
+  placeId?: string;
   hours?: Localized;
   tickets?: Localized;
   visitUrl?: string;
-  operator?: { name: string; url: string };
+  operator: { name: string; url: string; scope: ManagementScope };
 };
 
-export const places: Place[] = data;
+export const places: Place[] = data.map((place) => ({
+  ...place,
+  operator: { ...place.operator, scope: place.operator.scope as ManagementScope },
+}));
 
 export function placePath(place: Place) {
   return `/visita/${place.slug}`;
@@ -25,8 +34,18 @@ export function placePath(place: Place) {
 
 export function placeMap(place: Place, directions = false) {
   const city = place.kind === 'x' ? 'Santo Domingo Este' : 'Santo Domingo';
-  const query = encodeURIComponent(`${place.name.es}, ${place.address}, ${city}, República Dominicana`);
-  return directions
-    ? `https://www.google.com/maps/dir/?api=1&destination=${query}`
-    : `https://www.google.com/maps/search/?api=1&query=${query}`;
+  const query = `${place.name.es}, ${place.address}, ${city}, República Dominicana`;
+  const params = new URLSearchParams({ api: '1' });
+
+  if (directions) {
+    params.set('origin', 'Plaza de España, Santo Domingo, República Dominicana');
+    params.set('destination', query);
+    params.set('travelmode', ['p', 'x'].includes(place.kind) ? 'driving' : 'walking');
+    if (place.placeId) params.set('destination_place_id', place.placeId);
+    return `https://www.google.com/maps/dir/?${params}`;
+  }
+
+  params.set('query', query);
+  if (place.placeId) params.set('query_place_id', place.placeId);
+  return `https://www.google.com/maps/search/?${params}`;
 }

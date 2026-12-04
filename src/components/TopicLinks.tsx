@@ -1,3 +1,4 @@
+import { places, placePath } from '@/content/places';
 import { placeLabels } from '@/content/place-labels';
 import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
@@ -67,13 +68,31 @@ export default function TopicLinks() {
             </a>
           ))}
         </div>
-        <a
-          className="mt-6 inline-block font-medium underline underline-offset-4"
-          style={{ color: 'var(--accent)' }}
-          href={`/${locale}/${TOPICS['que-ver-cerca'].slug[locale]}#places`}
-        >
-          {placeLabels[locale].directory}
-        </a>
+        <section className="mt-10" aria-labelledby="home-nearby-title">
+          <h2 id="home-nearby-title" className="font-display text-2xl font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
+            {placeLabels[locale].directory}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {places.slice(0, 6).map((place) => (
+              <li key={place.slug}>
+                <a
+                  className="block h-full rounded-xl border p-4 hover:shadow-md"
+                  style={{ background: 'var(--card-bg)', borderColor: 'var(--border-color)', color: 'var(--accent)' }}
+                  href={`/${locale}${placePath(place)}`}
+                >
+                  {place.name[locale]}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            className="mt-5 inline-block font-medium underline underline-offset-4"
+            style={{ color: 'var(--accent)' }}
+            href={`/${locale}/${TOPICS['que-ver-cerca'].slug[locale]}#places`}
+          >
+            {placeLabels[locale].nearby}
+          </a>
+        </section>
       </div>
     </section>
   );

@@ -1,7 +1,16 @@
 import type { Locale } from '@/lib/seo';
+import type { ManagementScope } from './places';
 
 export const placeLabels = {
   es: {
+    route: 'Ruta paso a paso', viewpoint: 'Qué observar y desde dónde fotografiar',
+    takePhoto: '¿Desde dónde puedo fotografiar el lugar?', routeNext: 'Continúe hacia',
+    placeAbout: 'Sobre', destination: 'Indicaciones a', feature: 'Historia y arquitectura',
+    management: {
+      operator: 'Administración del recinto', publicSpace: 'Mantenimiento del espacio público',
+      heritage: 'Conservación del patrimonio monumental', restoration: 'Restauración de la fachada',
+      worship: 'Responsabilidad eclesiástica', owner: 'Propiedad del museo', affiliation: 'Institución y adscripción',
+    } satisfies Record<ManagementScope, string>,
     directory: 'Lugares para visitar desde Plaza de España',
     colonial: 'Ciudad Colonial a pie',
     farther: 'Costa, Plaza de la Cultura y Santo Domingo Este',
@@ -29,6 +38,14 @@ export const placeLabels = {
     },
   },
   en: {
+    route: 'Step-by-step route', viewpoint: 'What to look for and where to take photos',
+    takePhoto: 'Where can I photograph the site?', routeNext: 'Continue to',
+    placeAbout: 'About', destination: 'Directions to', feature: 'History and architecture',
+    management: {
+      operator: 'Site administration', publicSpace: 'Public-space maintenance',
+      heritage: 'Built-heritage conservation', restoration: 'Façade restoration',
+      worship: 'Ecclesiastical authority', owner: 'Museum ownership', affiliation: 'Institution and oversight',
+    } satisfies Record<ManagementScope, string>,
     directory: 'Places to visit from Plaza de España',
     colonial: 'Walk the Colonial City',
     farther: 'Seafront, Plaza de la Cultura, and Santo Domingo Este',
@@ -56,6 +73,14 @@ export const placeLabels = {
     },
   },
   zh: {
+    route: '分步游览路线', viewpoint: '观察重点与拍照机位',
+    takePhoto: '从哪里拍照最合适？', routeNext: '接着前往',
+    placeAbout: '关于', destination: '导航至', feature: '历史与建筑特色',
+    management: {
+      operator: '场馆管理主体', publicSpace: '公共空间维护',
+      heritage: '建筑遗产保护主管机构', restoration: '立面修缮单位',
+      worship: '宗教管理主体', owner: '博物馆所有方', affiliation: '场馆及主管单位',
+    } satisfies Record<ManagementScope, string>,
     directory: '西班牙广场周边游览',
     colonial: '殖民城步行景点',
     farther: '海滨、文化广场与圣多明各东区',

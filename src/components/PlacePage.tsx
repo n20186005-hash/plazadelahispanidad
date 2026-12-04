@@ -62,13 +62,19 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
   const directory = `/${locale}${topic}#places`;
   const outdoors = kind === 'w' || kind === 'v' || kind === 'e';
   const source = (label: string) => <a className={linkClass} href={place.source}>{label}</a>;
-  const visitUrl = place.visitUrl || place.operator?.url || place.source;
+  const visitUrl = place.visitUrl || place.source;
   const visitLink = (label: string) => <a className={linkClass} href={visitUrl}>{label}</a>;
   const hours = place.hours?.[locale] || (outdoors ? t.openSpace : visitLink(t.hoursLink));
   const tickets = place.tickets?.[locale] || (outdoors ? t.noTicket : visitLink(t.ticketLink));
   const next = places.find(({ slug }) => slug === nextStops[place.slug]);
   const nextLink = next && <a className={linkClass} href={`/${locale}${placePath(next)}`}>{next.name[locale]}</a>;
-  const faqAnswers = [t.arrivals[kind], place.tip[locale], hours, tickets, nextLink];
+  const faqItems = [
+    ...t.questions.map((question, index) => ({
+      question,
+      answer: [place.approach[locale], place.tip[locale], hours, tickets, nextLink][index],
+    })),
+    { question: t.takePhoto, answer: place.viewpoint[locale] },
+  ];
   const path = placePath(place);
   const pageUrl = localeUrl(locale, path);
   const slug = path.slice(1);
@@ -115,8 +121,15 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
         <img src={place.photo} alt={name} className="block w-full max-h-[480px] rounded-xl object-cover" fetchPriority="high" />
         <figcaption className="mt-2 text-xs">{source(t.photo)}</figcaption>
       </figure>
-      {place.operator && <p className="mt-6"><strong>{t.operator}</strong> · <a className={linkClass} href={place.operator.url}>{place.operator.name}</a></p>}
-      <Section title={t.about}><p>{place.about[locale]}</p></Section>
+      <section className="mt-8 rounded-xl border p-5 sm:p-6" style={{ background: 'var(--card-bg)', borderColor: 'var(--border-color)' }}>
+        <h2 className="font-display text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
+          {t.placeAbout} {name}
+        </h2>
+        <p className="mb-2">
+          <strong>{t.management[place.operator.scope]}</strong> · <a className={linkClass} href={place.operator.url}>{place.operator.name}</a>
+        </p>
+        <p>{place.about[locale]}</p>
+      </section>
       <Section title={t.info}>
         <dl className="grid gap-3 rounded-xl border p-5" style={{ background: 'var(--card-bg)', borderColor: 'var(--border-color)' }}>
           <div><dt className="font-semibold">{t.address}</dt><dd>{place.address} · {city}</dd></div>
@@ -125,17 +138,37 @@ export default function PlacePage({ locale, place }: { locale: Locale; place: Pl
         </dl>
       </Section>
       <Section title={t.advice}><p>{place.tip[locale]}</p></Section>
+      <Section title={t.route}>
+        <ol className="list-decimal space-y-2 pl-6">
+          <li>{place.approach[locale]}</li>
+          <li>{place.tip[locale]}</li>
+          {nextLink && <li>{t.routeNext} {nextLink}.</li>}
+        </ol>
+      </Section>
+      <Section title={t.viewpoint}>
+        <p>{place.viewpoint[locale]}</p>
+        {place.gallery && (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {place.gallery.map(({ url, caption }) => (
+              <figure key={url}>
+                <img src={url} alt={caption[locale]} className="block aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+                <figcaption className="mt-2 text-sm">{caption[locale]} · {source(t.photo)}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </Section>
       <Section title={t.directions}>
         <p>{t.arrivals[kind]}</p>
-        <a className={`${linkClass} mt-2 inline-block`} href={placeMap(place, true)}>{t.directions} · Google Maps</a>
+        <a className={`${linkClass} mt-2 inline-block`} href={placeMap(place, true)}>{t.destination} {name} · Google Maps</a>
       </Section>
       <Section title={t.reviews}><a className={linkClass} href={map}>{t.mapReviews}</a></Section>
       <Section title={t.faq}>
         <div className="space-y-3">
-          {t.questions.map((question, i) => (
+          {faqItems.map(({ question, answer }) => (
             <details key={question} className="rounded-xl border p-4" style={{ background: 'var(--bg-tertiary)', borderColor: 'var(--border-color)' }}>
               <summary className="cursor-pointer font-semibold">{question}</summary>
-              <p className="mt-2">{faqAnswers[i]}</p>
+              <p className="mt-2">{answer}</p>
             </details>
           ))}
         </div>
